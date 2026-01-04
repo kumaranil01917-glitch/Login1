@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Control Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #667eea;
+            --primary-hover: #764ba2;
+            --secondary: #f8faff;
+            --card: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: rgba(102, 126, 234, 0.2);
+            --success: #48bb78;
+            --danger: #f56565;
+            --warning: #ed8936;
+            --info: #4299e1;
+            --glow: 0 0 40px rgba(102, 126, 234, 0.2);
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            --radius: 24px;
+            --radius-sm: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Login Page Styles */
+        .login-body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Page Styles */
+        .dashboard-body {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Floating Termux Logo */
+        .termux-logo {
+            position: fixed;
+            z-index: 10;
+            animation: floatLogo 4s ease-in-out infinite;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));
+        }
+
+        .login-termux-logo {
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .dashboard-termux-logo {
+            top: 30px;
+            right: 30px;
+            opacity: 0.6;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .termux-logo svg {
+            width: 120px;
+            height: 120px;
+            fill: white;
+        }
+
+        .dashboard-termux-logo svg {
+            width: 60px;
+            height: 60px;
+            fill: var(--primary);
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            box-shadow: 0 0 20px white;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+
+        /* Login Container */
+        .login-container {
+            width: 100%;
+            max-width: 480px;
+            z-index: 2;
+            animation: slideUp 0.8s ease;
+            margin-top: 100px;
+        }
+
+        .login-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 48px 40px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.3)); }
+            to { filter: drop-shadow(0 0 25px rgba(102, 126, 234, 0.5)); }
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 36px;
+            transform: rotate(0deg);
+            transition: transform 0.5s ease;
+            box-shadow: var(--glow);
+        }
+
+        .logo:hover .logo-icon {
+            transform: rotate(360deg);
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo p {
+            color: var(--text-light);
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        /* Input Fields */
+        .input-group {
+            margin-bottom: 28px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 20px;
+            z-index: 1;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 18px 20px 18px 56px;
+            background: var(--secondary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            color: var(--text);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            outline: none;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 30px rgba(255,255,255,0.8), var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        /* Key with white glow effect */
+        .key-effect {
+            position: relative;
+        }
+
+        .key-effect::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 24px;
+            background: white;
+            box-shadow: 0 0 10px white, 0 0 20px white;
+            opacity: 0.5;
+            animation: keyGlow 2s infinite alternate;
+        }
+
+        @keyframes keyGlow {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3), var(--glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            width: 300%;
+            height: 300%;
+            background: rgba(255,255,255,0.3);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+        }
+
+        .login-btn:hover::before {
+            top: 0;
+            left: 0;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px rgba(255,255,255,0.5), 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Status Messages */
+        .status-message {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-success {
+            background: rgba(72, 187, 120, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(72, 187, 120, 0.2);
+            box-shadow: 0 0 20px rgba(72, 187, 120, 0.3);
+        }
+
+        .status-error {
+            background: rgba(245, 101, 101, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(245, 101, 101, 0.2);
+            box-shadow: 0 0 20px rgba(245, 101, 101, 0.3);
+        }
+
+        /* Key Info */
+        .key-info {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 13px;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .key-info i {
+            color: var(--primary);
+            margin-right: 8px;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.5));
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            animation: float 6s infinite ease-in-out;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* Dashboard Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 24px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            animation: slideDown 0.6s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255,255,255,0.2);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-hover));
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .brand-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .brand-text p {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            background: var(--secondary);
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .connection-status:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255,255,255,0.4);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #94a3b8;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .status-dot.active {
+            background: var(--success);
+            box-shadow: 0 0 20px rgba(72, 187, 120, 0.8);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status-dot.active::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--success);
+            top: -6px;
+            left: -6px;
+            animation: ripple 2s infinite;
+            box-shadow: 0 0 20px var(--success);
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.8s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12), 0 0 40px rgba(255,255,255,0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--primary-hover));
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .card-title i {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .card-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .card-title p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Input Grid */
+        .input-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        /* Command Buttons */
+        .command-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .command-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .command-btn {
+            padding: 22px 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+
+        .command-btn i {
+            font-size: 26px;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+        }
+
+        .command-btn span {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .command-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .command-btn:hover::before {
+            left: 100%;
+        }
+
+        .command-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 40px rgba(255,255,255,0.5);
+        }
+
+        .command-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            grid-column: span 2;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info), #3182ce);
+            box-shadow: 0 0 20px rgba(66, 153, 225, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #e53e3e);
+            border: 2px solid rgba(245, 101, 101, 0.3);
+            box-shadow: 0 0 20px rgba(245, 101, 101, 0.5);
+        }
+
+        /* Status Area */
+        .status-area {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 24px;
+            animation: fadeIn 1s ease;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .status-area i {
+            margin-right: 14px;
+            font-size: 24px;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+
+        .status-ready {
+            color: var(--text-light);
+            background: var(--secondary);
+        }
+
+        .status-success {
+            color: var(--success);
+            background: rgba(72, 187, 120, 0.1);
+            border-color: rgba(72, 187, 120, 0.2);
+            animation: pulseSuccess 2s infinite;
+            box-shadow: 0 0 30px rgba(72, 187, 120, 0.3);
+        }
+
+        @keyframes pulseSuccess {
+            0%, 100% { box-shadow: 0 0 20px rgba(72, 187, 120, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(72, 187, 120, 0.5); }
+        }
+
+        .status-error {
+            color: var(--danger);
+            background: rgba(245, 101, 101, 0.1);
+            border-color: rgba(245, 101, 101, 0.2);
+            animation: shake 0.5s ease;
+            box-shadow: 0 0 30px rgba(245, 101, 101, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .status-warning {
+            color: var(--warning);
+            background: rgba(237, 137, 54, 0.1);
+            border-color: rgba(237, 137, 54, 0.2);
+            box-shadow: 0 0 30px rgba(237, 137, 54, 0.3);
+        }
+
+        /* Session Info */
+        .session-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(245, 101, 101, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(245, 101, 101, 0.3);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(245, 101, 101, 0.3);
+        }
+
+        .logout-btn:hover {
+            background: rgba(245, 101, 101, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(245, 101, 101, 0.4);
+        }
+
+        /* Hide elements */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .login-card {
+                padding: 36px 24px;
+            }
+            
+            .logo h1 {
+                font-size: 28px;
+            }
+            
+            .logo-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 32px;
+            }
+            
+            .termux-logo {
+                top: 30px;
+            }
+            
+            .termux-logo svg {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body class="login-body" id="mainBody">
+    <!-- Floating Termux Logo -->
+    <div class="termux-logo login-termux-logo hidden" id="termuxLogo">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 2L2 7L12 12L22 7L12 2ZM2 17L12 22L22 17V12L12 17L2 12V17Z"/>
+        </svg>
+    </div>
+
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-terminal"></i>
+                </div>
+                <h1>Quantum Control</h1>
+                <p>Secure Remote Access Portal</p>
+            </div>
+            
+            <div class="input-group">
+                <label for="accessKey"><i class="fas fa-key"></i> ACCESS KEY</label>
+                <div class="input-wrapper key-effect">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="accessKey" placeholder="Enter your secret access key" autocomplete="off">
+                </div>
+            </div>
+            
+            <button class="login-btn" onclick="validateKey()">
+                <i class="fas fa-sign-in-alt"></i>
+                ACCESS DASHBOARD
+            </button>
+            
+            <!-- Status Messages -->
+            <div class="status-message" id="statusSuccess">
+                <i class="fas fa-check-circle"></i>
+                <span>Access granted! Redirecting...</span>
+            </div>
+            
+            <div class="status-message status-error" id="statusError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Invalid or expired access key</span>
+            </div>
+            
+            <div class="key-info">
+                <p><i class="fas fa-shield-alt"></i> Each key is single-use with time-based expiration</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-code"></i> Advanced Control Panel v3.0 | Termux Integrated</p>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div class="container hidden" id="dashboardPage">
+        <!-- Header -->
+        <div class="header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fas fa-terminal"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Quantum Control Panel</h1>
+                    <p>Advanced Remote Management Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-dot" id="connDot"></div>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- Input Configuration Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-bullseye"></i>
+                    <div>
+                        <h2>Target Configuration</h2>
+                        <p>Set your target parameters</p>
+                    </div>
+                </div>
+                
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label><i class="fas fa-link"></i> TARGET LINK</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-external-link-alt"></i>
+                            <input type="text" id="targetLink" placeholder="t.me/channel_link" autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label><i class="fas fa-hashtag"></i> QUANTITY</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-layer-group"></i>
+                            <input type="number" id="targetQty" value="50" placeholder="50" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Command Controls Card -->
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-gamepad"></i>
+                    <div>
+                        <h2>Command Center</h2>
+                        <p>Execute remote operations</p>
+                    </div>
+                </div>
+                
+                <div class="command-grid">
+                    <button class="command-btn btn-primary" onclick="sendCommand('join')">
+                        <i class="fas fa-rocket"></i>
+                        <span>JOIN NOW</span>
+                    </button>
+                    
+                    <button class="command-btn btn-secondary" onclick="sendCommand('pro')">
+                        <i class="fas fa-crown"></i>
+                        <span>PRO MODE</span>
+                    </button>
+                    
+                    <button class="command-btn btn-info" onclick="sendCommand('test')">
+                        <i class="fas fa-flask"></i>
+                        <span>TEST LINK</span>
+                    </button>
+                    
+                    <button class="command-btn btn-danger" onclick="confirmLeave()">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>LEAVE ALL</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Area -->
+        <div class="status-area status-ready" id="statusMsg">
+            <i class="fas fa-circle-check"></i>
+            <span>Ready to execute commands...</span>
+        </div>
+
+        <!-- Session Info -->
+        <div class="session-info">
+            <div>
+                <i class="fas fa-user-clock"></i>
+                <span>Session Active | Key: <span id="currentKey"></span></span>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout Session
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <i class="fas fa-bolt"></i>
+                Powered by Quantum Control Engine v3.0
+                <i class="fas fa-shield-alt"></i>
+                Secure Firebase Connection
+                <i class="fas fa-mobile-alt"></i>
+                Termux Integrated
+            </p>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, get, set, update, remove, push, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // Updated Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDesTSg5L75kzAtcIpNf-8WGO1UQspYKHs",
+            authDomain: "paid-enc.firebaseapp.com",
+            databaseURL: "https://paid-enc-default-rtdb.firebaseio.com",
+            projectId: "paid-enc",
+            storageBucket: "paid-enc.firebasestorage.app",
+            messagingSenderId: "866790169506",
+            appId: "1:866790159506:android:e19f92fdaa2fdcac93b0fb"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const keysRef = ref(db, 'accessKeys');
+        const activeSessionsRef = ref(db, 'activeSessions');
+        const commandsRef = ref(db, 'commands');
+
+        // Global variables
+        let currentSession = null;
+        let termuxLogoAnimationStarted = false;
+
+        // DOM Elements
+        const mainBody = document.getElementById('mainBody');
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const termuxLogo = document.getElementById('termuxLogo');
+        const particlesContainer = document.getElementById('particles');
+        const statusMsg = document.getElementById("statusMsg");
+        const connDot = document.getElementById("connDot");
+        const statusText = document.getElementById("statusText");
+        const currentKey = document.getElementById("currentKey");
+
+        // Create floating particles
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.width = Math.random() * 20 + 5 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = Math.random() * 10 + 15 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize Termux logo animation
+        function initTermuxLogo() {
+            if (!termuxLogoAnimationStarted) {
+                setTimeout(() => {
+                    termuxLogo.style.animation = 'floatLogo 4s ease-in-out infinite';
+                    termuxLogoAnimationStarted = true;
+                }, 4000);
+            }
+        }
+
+        // Show login page
+        function showLoginPage() {
+            mainBody.className = 'login-body';
+            loginPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+            termuxLogo.className = 'termux-logo login-termux-logo';
+            termuxLogo.classList.remove('hidden');
+        }
+
+        // Show dashboard page
+        function showDashboardPage() {
+            mainBody.className = 'dashboard-body';
+            loginPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            termuxLogo.className = 'termux-logo dashboard-termux-logo';
+            termuxLogo.classList.remove('hidden');
+        }
+
+        // Validate Access Key
+        window.validateKey = async function() {
+            const keyInput = document.getElementById('accessKey').value.trim();
+            const statusSuccess = document.getElementById('statusSuccess');
+            const statusError = document.getElementById('statusError');
+            
+            statusSuccess.style.display = 'none';
+            statusError.style.display = 'none';
+            
+            if (!keyInput) {
+                document.getElementById('errorText').textContent = 'Please enter an access key';
+                statusError.style.display = 'flex';
+                return;
+            }
+
+            try {
+                const snapshot = await get(keysRef);
+                const keys = snapshot.val() || {};
+                let validKey = null;
+                let keyId = null;
+
+                // Find the key
+                for (const id in keys) {
+                    if (keys[id].key === keyInput) {
+                        validKey = keys[id];
+                        keyId = id;
+                        break;
+                    }
+                }
+
+                if (!validKey) {
+                    document.getElementById('errorText').textContent = 'Invalid access key';
+                    statusError.style.display = 'flex';
+                    return;
+                }
+
+                // Check if key is active
+                if (!validKey.active) {
+                    document.getElementById('errorText').textContent = 'This key has been deactivated';
+                    statusError.style.display = 'flex';
+                    return;
+                }
+
+                // Check if key is already in use
+                if (validKey.isUsed) {
+                    document.getElementById('errorText').textContent = 'This key is already in use';
+                    statusError.style.display = 'flex';
+                    return;
+                }
+
+                // Check expiration
+                const now = Date.now();
+                const expiryTime = new Date(validKey.expiresAt).getTime();
+                
+                if (now > expiryTime) {
+                    document.getElementById('errorText').textContent = 'This key has expired';
+                    statusError.style.display = 'flex';
+                    await update(ref(db, `accessKeys/${keyId}`), { active: false });
+                    return;
+                }
+
+                // Mark key as used
+                await update(ref(db, `accessKeys/${keyId}`), { 
+                    isUsed: true,
+                    lastUsedAt: new Date().toISOString(),
+                    usedBy: 'user_' + Date.now()
+                });
+
+                // Create session
+                const sessionId = 'session_' + Date.now();
+                await set(ref(db, `activeSessions/${sessionId}`), {
+                    keyId: keyId,
+                    keyName: validKey.name,
+                    loginTime: new Date().toISOString(),
+                    expiresAt: validKey.expiresAt,
+                    ipAddress: 'detecting...'
+                });
+
+                // Store session
+                currentSession = {
+                    sessionId: sessionId,
+                    keyId: keyId,
+                    loginTime: new Date().toISOString()
+                };
+                localStorage.setItem('termuxSession', JSON.stringify(currentSession));
+
+                // Show success and redirect
+                statusSuccess.style.display = 'flex';
+                setTimeout(() => {
+                    showDashboardPage();
+                    initDashboard();
+                }, 1500);
+
+            } catch (error) {
+                console.error('Validation error:', error);
+                document.getElementById('errorText').textContent = 'Server error. Please try again.';
+                statusError.style.display = 'flex';
+            }
+        };
+
+        // Session Validation
+        async function validateSession() {
+            const sessionData = localStorage.getItem('termuxSession');
+            
+            if (!sessionData) {
+                showLoginPage();
+                return false;
+            }
+
+            try {
+                const session = JSON.parse(sessionData);
+                const sessionRef = ref(db, `activeSessions/${session.sessionId}`);
+                const snapshot = await get(sessionRef);
+                
+                if (!snapshot.exists()) {
+                    localStorage.removeItem('termuxSession');
+                    showLoginPage();
+                    return false;
+                }
+
+                const sessionInfo = snapshot.val();
+                const now = Date.now();
+                const expiryTime = new Date(sessionInfo.expiresAt).getTime();
+                
+                if (now > expiryTime) {
+                    await remove(sessionRef);
+                    localStorage.removeItem('termuxSession');
+                    showLoginPage();
+                    return false;
+                }
+
+                currentSession = session;
+                
+                // Get key info
+                const keyRef = ref(db, `accessKeys/${sessionInfo.keyId}`);
+                const keySnapshot = await get(keyRef);
+                if (keySnapshot.exists()) {
+                    const keyInfo = keySnapshot.val();
+                    currentKey.textContent = keyInfo.name || 'Unknown Key';
+                }
+
+                return true;
+            } catch (error) {
+                console.error('Session validation error:', error);
+                showLoginPage();
+                return false;
+            }
+        }
+
+        // Initialize Dashboard
+        async function initDashboard() {
+            const valid = await validateSession();
+            if (!valid) return;
+
+            showDashboardPage();
+            
+            // Check Firebase Connection
+            onValue(ref(db, ".info/connected"), (snap) => {
+                if (snap.val() === true) {
+                    connDot.classList.add("active");
+                    statusText.textContent = "Connected";
+                    statusMsg.className = "status-area status-success";
+                    statusMsg.innerHTML = '<i class="fas fa-wifi"></i><span>Connected to Quantum Server</span>';
+                } else {
+                    connDot.classList.remove("active");
+                    statusText.textContent = "Disconnected";
+                    statusMsg.className = "status-area status-error";
+                    statusMsg.innerHTML = '<i class="fas fa-wifi-slash"></i><span>Connection Lost</span>';
+                }
+            });
+
+            // Auto-check session every minute
+            setInterval(validateSession, 60000);
+        }
+
+        // Command Functions
+        window.sendCommand = function(type) {
+            const link = document.getElementById("targetLink").value;
+            const qty = document.getElementById("targetQty").value;
+
+            if (type !== 'leaveall' && !link) {
+                statusMsg.className = "status-area status-warning";
+                statusMsg.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>⚠️ Please enter a target link!</span>';
+                return;
+            }
+
+            statusMsg.className = "status-area status-ready";
+            statusMsg.innerHTML = '<i class="fas fa-paper-plane"></i><span>Sending command to server...</span>';
+
+            const data = {
+                type: type,
+                link: link,
+                qty: parseInt(qty) || 50,
+                timestamp: Date.now(),
+                sessionId: currentSession?.sessionId
+            };
+
+            push(ref(db, 'commands'), data)
+                .then(() => {
+                    statusMsg.className = "status-area status-success";
+                    statusMsg.innerHTML = `<i class="fas fa-check-circle"></i><span>✅ Command sent: ${type.toUpperCase()}</span>`;
+                    
+                    setTimeout(() => {
+                        statusMsg.className = "status-area status-ready";
+                        statusMsg.innerHTML = '<i class="fas fa-circle-check"></i><span>Ready for next command...</span>';
+                    }, 3000);
+                })
+                .catch((err) => {
+                    statusMsg.className = "status-area status-error";
+                    statusMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>❌ Failed to send command</span>';
+                });
+        };
+
+        window.confirmLeave = function() {
+            const warningMsg = "🚨🚨 ULTIMATE WARNING 🚨🚨\n\n" +
+                             "This command will force ALL IDs to leave ALL channels!\n\n" +
+                             "• This action is IRREVERSIBLE\n" +
+                             "• No undo available\n" +
+                             "• Complete channel exit\n\n" +
+                             "Type 'CONFIRM' to proceed:";
+            
+            const userInput = prompt(warningMsg);
+            if (userInput === 'CONFIRM') {
+                sendCommand('leaveall');
+            }
+        };
+
+        // Logout function
+        window.logout = async function() {
+            if (confirm('Are you sure you want to logout?')) {
+                if (currentSession) {
+                    await remove(ref(db, `activeSessions/${currentSession.sessionId}`));
+                    
+                    // Mark key as available again
+                    const keyRef = ref(db, `accessKeys/${currentSession.keyId}`);
+                    await update(keyRef, { isUsed: false });
+                }
+                localStorage.removeItem('termuxSession');
+                currentSession = null;
+                showLoginPage();
+                document.getElementById('accessKey').value = '';
+            }
+        };
+
+        // Event Listeners
+        document.getElementById('accessKey')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') validateKey();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            createParticles();
+            initTermuxLogo();
+            
+            const sessionData = localStorage.getItem('termuxSession');
+            if (sessionData) {
+                await initDashboard();
+            } else {
+                showLoginPage();
+            }
+        });
+    </script>
+</body>
+</html>
